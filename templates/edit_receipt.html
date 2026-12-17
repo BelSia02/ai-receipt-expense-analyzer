@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Edit Receipt</h1>
+<p>Update the receipt information and its items below. The original receipt file will remain unchanged.</p>
+
+<form method="POST" class="card edit-receipt-form">
+    <h2>Receipt Information</h2>
+    <label for="merchant">Merchant Name</label>
+    <input id="merchant" type="text" name="merchant" value="{{ receipt.merchant }}" required>
+
+    <label for="receipt_date">Receipt Date</label>
+    <input id="receipt_date" type="date" name="receipt_date" value="{{ receipt.receipt_date or '' }}">
+
+    <h2>Receipt Items</h2>
+    <div id="receipt-items">
+        {% for item in items %}
+        <div class="edit-item-row">
+            <label>Item Name<input type="text" name="item_name" value="{{ item.item_name }}" required></label>
+            <label>Quantity<input type="number" name="quantity" min="0.001" step="any" value="{{ item.quantity }}" required></label>
+            <label>Unit Price (RM)<input type="number" name="unit_price" min="0" step="0.01" value="{{ '%.2f'|format(item.unit_price) }}" required></label>
+            <label>Category<input type="text" name="category" value="{{ item.category or 'Other' }}"></label>
+            <label class="description-field">Description<input type="text" name="description" value="{{ item.description or '' }}"></label>
+            <button type="button" class="remove-item">Remove</button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" id="add-item-button" class="button secondary-button">Add Item</button>
+
+    <h2>Receipt Total</h2>
+    <div class="receipt-total-fields">
+        <label>Items Subtotal (RM)
+            <input id="subtotal" type="number" value="{{ '%.2f'|format(receipt.subtotal) }}" readonly>
+        </label>
+        <label>Tax (RM)
+            <input id="tax" type="number" name="tax" min="0" step="0.01" value="{{ '%.2f'|format(receipt.tax) }}">
+        </label>
+        <label>Final Receipt Total (RM)
+            <input id="receipt_total" type="number" name="receipt_total" min="0" step="0.01" value="{{ '%.2f'|format(receipt.total) }}" required>
+        </label>
+    </div>
+
+    <div class="edit-actions">
+        <button type="submit" class="button">Save Changes</button>
+        <a href="{{ url_for('receipt_detail', receipt_id=receipt.id) }}">Cancel</a>
+    </div>
+</form>
+
+<script>
+(function () {
+    const itemsContainer = document.getElementById('receipt-items');
+    const addButton = document.getElementById('add-item-button');
+    const subtotalInput = document.getElementById('subtotal');
+
+    if (!itemsContainer || !addButton || !subtotalInput) {
+        console.error('Receipt editor controls were not found.');
+        return;
+    }
+
+    function updateSubtotal() {
+        let subtotal = 0;
+        itemsContainer.querySelectorAll('.edit-item-row').forEach(function (row) {
+            const quantity = parseFloat(row.querySelector('[name="quantity"]').value) || 0;
+            const price = parseFloat(row.querySelector('[name="unit_price"]').value) || 0;
+            subtotal += quantity * price;
+        });
+        subtotalInput.value = subtotal.toFixed(2);
+    }
+
+    function makeField(labelText, name, type, value, required) {
+        const label = document.createElement('label');
+        label.appendChild(document.createTextNode(labelText));
+
+        const input = document.createElement('input');
+        input.type = type;
+        input.name = name;
+
+        if (type === 'number') {
+            input.step = name === 'quantity' ? 'any' : '0.01';
+            input.min = name === 'quantity' ? '0.001' : '0';
+        }
+        input.value = value;
+        input.required = Boolean(required);
+        label.appendChild(input);
+        return label;
+    }
+
+    function addItem() {
+        const row = document.createElement('div');
+        row.className = 'edit-item-row';
+
+        row.appendChild(makeField('Item Name', 'item_name', 'text', '', true));
+        row.appendChild(makeField('Quantity', 'quantity', 'number', '1', true));
+        row.appendChild(makeField('Unit Price (RM)', 'unit_price', 'number', '0.00', true));
+        row.appendChild(makeField('Category', 'category', 'text', 'Other', false));
+
+        const description = makeField('Description', 'description', 'text', '', false);
+        description.className = 'description-field';
+        row.appendChild(description);
+
+        const removeButton = document.createElement('button');
+        removeButton.type = 'button';
+        removeButton.className = 'remove-item';
+        removeButton.textContent = 'Remove';
+        row.appendChild(removeButton);
+
+        itemsContainer.appendChild(row);
+        updateSubtotal();
+        row.querySelector('input[name="item_name"]').focus();
+    }
+
+    addButton.addEventListener('click', addItem);
+
+    itemsContainer.addEventListener('click', function (event) {
+        if (!event.target.classList.contains('remove-item')) return;
+
+        const rows = itemsContainer.querySelectorAll('.edit-item-row');
+        if (rows.length <= 1) {
+            alert('At least one receipt item is required.');
+            return;
+        }
+
+        event.target.closest('.edit-item-row').remove();
+        updateSubtotal();
+    });
+
+    itemsContainer.addEventListener('input', function (event) {
+        if (event.target.matches('[name="quantity"], [name="unit_price"]')) {
+            updateSubtotal();
+        }
+    });
+
+    updateSubtotal();
+})();
+</script>
+{% endblock %}

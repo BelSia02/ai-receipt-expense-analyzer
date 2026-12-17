@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Upload Receipt</h1>
+<p>Select a receipt image or PDF file to upload.</p>
+
+<form method="POST" enctype="multipart/form-data">
+    <div class="card">
+        <label for="receipt">Receipt Image</label>
+        <br><br>
+
+        <input
+            type="file"
+            id="receipt"
+            name="receipt"
+            accept=".png,.jpg,.jpeg,.pdf"
+            required
+        >
+
+        <p>Supported formats: JPG, JPEG, PNG, PDF</p>
+        <p>Maximum file size: 10 MB</p>
+    </div>
+
+    <br>
+    <button class="button" type="submit">Upload Receipt</button>
+</form>
+{% endblock %}

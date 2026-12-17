@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Receipt and Expense Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h2>AI Receipt and Expense Analyzer</h2>
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="{{ url_for('upload_receipt') }}">Upload Receipt</a>
+            <a href="{{ url_for('expenses') }}">Expenses</a>
+            <a href="{{ url_for('analysis') }}">Analysis</a>
+            {% if session.get('user_id') %}
+                <span>Welcome, {{ session.get('user_name') }}</span>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('register') }}">Register</a>
+                <a href="{{ url_for('login') }}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+<script src="{{ url_for('static', filename='main.js') }}"></script>
+</html>

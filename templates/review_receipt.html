@@ -1,0 +1,165 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Review Receipt</h1>
+<p>Check the extracted information and correct any mistakes.</p>
+
+<div class="review-container">
+    <div class="card">
+        <h3>Receipt Preview</h3>
+
+        {% if filename.lower().endswith('.pdf') %}
+            <iframe
+                src="{{ url_for('receipt_image', filename=filename) }}"
+                width="100%"
+                height="600px"
+                style="border: none;"
+                title="Receipt PDF Preview"
+            ></iframe>
+        {% else %}
+            <img
+                src="{{ url_for('receipt_image', filename=filename) }}"
+                alt="Receipt"
+                class="receipt-image"
+            >
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <form method="POST">
+            <input
+                type="hidden"
+                name="detected_total"
+                value="{{ total if total is not none else '' }}"
+            >
+
+            <p>
+                <strong>Receipt Total (OCR):</strong>
+                {{ "%.2f"|format(total) if total is not none else "Not detected" }}
+            </p>
+
+            <label>Tax (optional)</label>
+            <input
+                type="number"
+                name="tax"
+                placeholder="Enter tax amount if shown"
+                min="0"
+                step="0.01"
+            >
+
+            <label>Final Receipt Total</label>
+            <input
+                type="number"
+                name="receipt_total"
+                value="{{ total if total is not none else '' }}"
+                placeholder="Enter final amount paid"
+                min="0"
+                step="0.01"
+                required
+            >
+            
+            <label>Merchant Name</label>
+            <input
+                type="text"
+                name="merchant"
+                value="{{ merchant or '' }}"
+                required
+            >
+
+            <label>Receipt Date</label>
+            <input
+                type="date"
+                name="receipt_date"
+                value="{{ receipt_date or '' }}"
+            >
+
+            <h3>Receipt Items</h3>
+
+            <div id="items-container">
+                {% for item in items %}
+                <div class="item-row">
+                    <input
+                        name="item_name"
+                        placeholder="Item name"
+                        value="{{ item.item_name }}"
+                        required
+                    >
+
+                    <input
+                        name="quantity"
+                        type="number"
+                        value="{{ item.quantity }}"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+
+                    <input
+                        name="unit_price"
+                        type="number"
+                        placeholder="Unit price"
+                        value="{{ item.unit_price }}"
+                        min="0"
+                        step="0.01"
+                        required
+                    >
+
+                    <select name="category">
+                        {% for category in [
+                            "Food", "Transport", "Shopping", "Entertainment",
+                            "Utilities", "Healthcare", "Education",
+                            "Personal Care", "Pets", "Travel", "Other"
+                        ] %}
+                        <option value="{{ category }}"
+                            {% if category == item.category %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <input
+                        name="description"
+                        placeholder="Description"
+                    >
+
+                    <button
+                        type="button"
+                        class="remove-item"
+                        onclick="removeItem(this)"
+                    >Remove</button>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="card">
+                <p>
+                    <strong>Detected Receipt Total:</strong>
+                    <span id="detected-total">
+                        {{ "%.2f"|format(total) if total is not none else "Not detected" }}
+                    </span>
+                </p>
+
+                <p>
+                    <strong>Items Total:</strong>
+                    <span id="calculated-total">0.00</span>
+                </p>
+
+                <p id="total-check"></p>
+            </div>
+
+            <button
+                type="button"
+                class="button"
+                onclick="addItem()"
+            >+ Add Item</button>
+
+            <br><br>
+
+            <button type="submit" class="button">
+                Save Receipt and Items
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

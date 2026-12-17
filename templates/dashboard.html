@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Dashboard</h1>
+<p>Welcome to your expense analyzer.</p>
+
+<div class="summary">
+    <div class="card">
+        <h3>Total Expenses</h3>
+        <p>RM {{ "%.2f"|format(total_expenses) }}</p>
+    </div>
+
+    <div class="card">
+        <h3>Receipts Uploaded</h3>
+        <p>{{ receipts_uploaded }}</p>
+    </div>
+
+    <div class="card">
+        <h3>This Month</h3>
+        <p>RM {{ "%.2f"|format(monthly_expenses) }}</p>
+    </div>
+</div>
+
+<a class="button" href="{{ url_for('upload_receipt') }}">
+    Upload a Receipt
+</a>
+{% endblock %}
