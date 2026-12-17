@@ -1,0 +1,73 @@
+/* Add this file to the existing static folder and link it from base.html. */
+.edit-receipt-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.edit-receipt-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.edit-receipt-form input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    font: inherit;
+}
+
+.edit-item-row {
+    display: grid;
+    grid-template-columns: 2fr 0.8fr 1fr 1.2fr 1.5fr auto;
+    gap: 10px;
+    align-items: end;
+    padding: 14px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.remove-item {
+    padding: 10px;
+    border: 1px solid #ccc;
+    background: white;
+}
+
+.receipt-total-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.secondary-button {
+    background: #555;
+    border: 0;
+    cursor: pointer;
+    width: fit-content;
+}
+
+@media (max-width: 768px) {
+    .edit-item-row,
+    .receipt-total-fields {
+        grid-template-columns: 1fr 1fr;
+    }
+    .edit-item-row .description-field {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .edit-item-row,
+    .receipt-total-fields {
+        grid-template-columns: 1fr;
+    }
+}
