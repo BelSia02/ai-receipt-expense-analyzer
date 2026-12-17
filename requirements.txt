@@ -1,0 +1,6 @@
+Flask
+Pillow
+pytesseract
+PyMuPDF
+Werkzeug
+pyinstaller
